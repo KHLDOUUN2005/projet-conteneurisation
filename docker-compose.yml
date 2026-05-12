@@ -1,0 +1,49 @@
+
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-container
+    environment:
+      MYSQL_ROOT_PASSWORD: domrol
+      MYSQL_DATABASE: studentsdb
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - projet-network
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pdomrol"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: domroldocker/backend-image:latest
+    container_name: backend-container
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - projet-network
+    ports:
+      - "8080:8080"
+
+  frontend:
+    image: domroldocker/frontend-image:latest
+    container_name: frontend-container
+    depends_on:
+      - backend
+    networks:
+      - projet-network
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql-data:
+
+networks:
+  projet-network:
+    driver: bridge
