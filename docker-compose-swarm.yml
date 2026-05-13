@@ -1,0 +1,64 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: domrol
+      MYSQL_DATABASE: studentsdb
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - projet-network
+    ports:
+      - "3306:3306"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+
+  backend:
+    image: domroldocker/backend-image:latest
+    networks:
+      - projet-network
+    ports:
+      - "8080:8080"
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+
+  frontend:
+    image: domroldocker/frontend-image:latest
+    networks:
+      - projet-network
+    ports:
+      - "3000:80"
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+
+volumes:
+  mysql-data:
+
+networks:
+  projet-network:
+    driver: overlay
